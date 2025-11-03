@@ -198,7 +198,7 @@ class TaskOnKart(luigi.Task):
                     yield from _load(t)
             elif isinstance(targets, dict):
                 for k, t in targets.items():
-                    yield from {k: _load(t)}
+                    yield k, next(_load(t))
             else:
                 yield targets.load()
 
