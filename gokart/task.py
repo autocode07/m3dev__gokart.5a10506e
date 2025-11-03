@@ -108,9 +108,6 @@ class TaskOnKart(luigi.Task):
         input_modification_time = max([target.last_modification_time() for target in input_tasks]) if input_tasks else None
         output_modification_time = min([target.last_modification_time() for target in output_tasks]) if output_tasks else None
 
-        if input_modification_time is None or output_modification_time is None:
-            return True
-
         # "=" must be required in the following statements, because some tasks use input targets as output targets.
         return input_modification_time <= output_modification_time
 
