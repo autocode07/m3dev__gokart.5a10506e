@@ -191,18 +191,19 @@ class TaskOnKart(luigi.Task):
 
         return _load(self._get_input_targets(target))
 
-    def load_generator(self, target: Union[None, str, TargetOnKart] = None) -> Any:
-        def _load(targets):
+    def load_generator(self, target: Union[None, str, TargetOnKart]=None) ->Any:
+        """TODO: Implement this function"""
+        def _load_generator(targets):
             if isinstance(targets, list) or isinstance(targets, tuple):
                 for t in targets:
-                    yield from _load(t)
+                    yield from _load_generator(t)
             elif isinstance(targets, dict):
                 for k, t in targets.items():
-                    yield from {k: _load(t)}
+                    yield from _load_generator(t)
             else:
                 yield targets.load()
-
-        return _load(self._get_input_targets(target))
+    
+        yield from _load_generator(self._get_input_targets(target))
 
     def load_data_frame(self,
                         target: Union[None, str, TargetOnKart] = None,
