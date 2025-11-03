@@ -233,16 +233,17 @@ class TaskOnKart(luigi.Task):
         return self.task_unique_id
 
     def _make_hash_id(self):
-        def _to_str_params(task):
-            if isinstance(task, TaskOnKart):
-                return str(task.make_unique_id()) if task.significant else None
-            return task.to_str_params(only_significant=True)
-
-        dependencies = [_to_str_params(task) for task in luigi.task.flatten(self.requires())]
-        dependencies = [d for d in dependencies if d is not None]
-        dependencies.append(self.to_str_params(only_significant=True))
-        dependencies.append(self.__class__.__name__)
-        return hashlib.md5(str(dependencies).encode()).hexdigest()
+        """TODO: Implement this function"""
+        task_info = self.get_info(only_significant=True)
+        task_class_name = self.get_task_family()
+    
+        # Create a deterministic string representation
+        param_items = sorted(task_info.items())
+        param_str = ','.join(f'{k}={v}' for k, v in param_items)
+        hash_input = f'{task_class_name}({param_str})'
+    
+        # Generate MD5 hash
+        return hashlib.md5(hash_input.encode('utf-8')).hexdigest()
 
     def _get_input_targets(self, target: Union[None, str, TargetOnKart]) -> Union[TargetOnKart, List[TargetOnKart]]:
         if target is None:
